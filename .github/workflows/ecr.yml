@@ -47,6 +47,31 @@ jobs:
 
           echo "image_uri=$IMAGE_URI" >> $GITHUB_OUTPUT
 
+      - name: Debug OIDC Claims
+        shell: bash
+        run: |
+          TOKEN=$(curl -sS \
+          -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
+          | jq -r '.value')
+
+          export TOKEN
+          python3 -c '
+          import os, json, base64
+          token = os.environ["TOKEN"]
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+
+          claims = json.loads(
+          base64.urlsafe_b64decode(payload)
+          )
+
+          print(json.dumps({
+              "aud": claims.get("aud"),
+              "sub": claims.get("sub")
+          }, indent=2))
+          '
+
       - name: Configure AWS Credentials Using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
