@@ -59,7 +59,6 @@ jobs:
 
           python3 -c '
           import os, json, base64
-
           token = os.environ["TOKEN"]
           payload = token.split(".")[1]
           payload += "=" * (-len(payload) % 4)
